@@ -115,6 +115,6 @@ def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=Fals
             ),
         )
         df = df.with_columns(
-            fdr=fdr_ser
+            fdr_ser.alias(input_cols['fdr'])
         )
     return df

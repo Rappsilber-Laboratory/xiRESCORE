@@ -60,12 +60,30 @@ def select(input_data, options):
         input_data,
         sample=top_sample_size,
         top_ranking_col=top_ranking_col,
-        sequence_p2_col=col_base_sequence_p2,
+        sequence_p2_col=[col_base_sequence_p2, options['input']['columns']['sequence_p2']],
         only_top_ranking=True,
         only_pairs=True,
         schema_overrides=schema_overrides,
     )
     logger.debug(f'Fetched {len(df)} top ranking samples')
+
+    # Ensure base sequences exist before unique CSM deduplication
+    if col_sequence_p1 not in df.columns:
+        df = df.with_columns(
+            pl.col(options['input']['columns']['sequence_p1'])
+            .str.replace_all(r'\(.*\)', '')
+            .str.replace_all(r'\[.*\]', '')
+            .str.replace_all('[^A-Z]', '')
+            .alias(col_sequence_p1)
+        )
+    if col_sequence_p2 not in df.columns:
+        df = df.with_columns(
+            pl.col(options['input']['columns']['sequence_p2'])
+            .str.replace_all(r'\(.*\)', '')
+            .str.replace_all(r'\[.*\]', '')
+            .str.replace_all('[^A-Z]', '')
+            .alias(col_sequence_p2)
+        )
 
     if train_unique:
         unique_cols = [

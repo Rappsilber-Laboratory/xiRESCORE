@@ -1,0 +1,308 @@
+rescoring:
+  train_selection_mode: self-targets-capped-decoys
+  train_unique_csms: true
+  kfold_type: no_overlap
+  softplus_result: true
+  model_class: neural_network
+  model_name: MLPClassifier
+  model_params:
+    hidden_layer_sizes:
+    - - 64
+      - 32
+    alpha:
+    - 0.05
+    - 0.25
+    - 1.0
+    - 4.0
+    max_iter:
+    - 200
+    random_state:
+    - 0
+  random_seed: 0
+  spectra_batch_size: 500000
+  max_jobs: 5
+  imputer: SimpleImputer
+  imputer_kwargs:
+    strategy: mean
+input:
+  columns:
+    decoy_p1: Protein1decoy
+    decoy_p2: Protein2decoy
+    protein_p1: Protein1
+    protein_p2: Protein2
+    sequence_p1: Peptide1
+    sequence_p2: Peptide2
+    base_sequence_p1: BasePeptide1
+    base_sequence_p2: BasePeptide2
+    link_pos_p1: Link1
+    link_pos_p2: Link2
+    charge: PrecoursorCharge
+    top_ranking: TopRanking
+    score: match score
+    spectrum_id:
+    - Run
+    - Scan
+    - ScanId
+    csm_id:
+    - Run
+    - Scan
+    - ScanId
+    - Protein1
+    - Protein2
+    - Peptide1
+    - Peptide2
+    - TopRanking
+    features:
+    - 1-ErrorRelative
+    - AllScore
+    - AllScoreLib
+    - Autovalidation
+    - Average1-RelativeMS2Error
+    - AverageCharge
+    - AverageMS2Error
+    - AverageMS2ErrorCrossLinked
+    - AverageMS2ErrorPeptide1
+    - AverageMS2ErrorPeptide2
+    - AverageNonAbsoluteMS2Error
+    - AverageRelativeMS2Error
+    - BS3ReporterIonScore
+    - CalcMZ
+    - CalcMass
+    - Containing
+    - Crosslinked
+    - ElutionStart
+    - FragmentLibraryScore
+    - FragmentLibraryScoreExponential
+    - FragmentLibraryScoreLog
+    - J48ModeledManual001
+    - LengthPeptide1
+    - LengthPeptide2
+    - MatchScore
+    - MaxCharge
+    - MeanSquareError
+    - MeanSquareRootError
+    - Modified
+    - NormScore
+    - Pep1Score
+    - Pep2Score
+    - PeptideMass1
+    - PeptideMass2
+    - PositionCount1
+    - PositionCount2
+    - Precoursor Absolute Error
+    - Precoursor Error
+    - PrecoursorAbsoluteErrorRelative
+    - PrecoursorCharge
+    - PrecurserIntensity
+    - PrecurserMZ
+    - PrecursorMass
+    - ProteinCount1
+    - ProteinCount2
+    - RandomTreeModeledManual
+    - RelativeAverageCharge
+    - RelativeMaxCharge
+    - SpectraCoverageConservative
+    - betaCount
+    - betaCountInverse
+    - combinedDelta
+    - delta
+    - deltaMod
+    - fragment CCPepFragment
+    - fragment CCPepFragmentCount
+    - fragment CCPepFragmentIntensity
+    - fragment conservative coverage
+    - fragment coverage
+    - fragment lossy coverage
+    - fragment lossy matched
+    - fragment matched
+    - fragment matched conservative
+    - fragment multimatched%
+    - fragment non lossy coverage
+    - fragment non lossy matched
+    - fragment sequencetag coverage%
+    - fragment unique matched
+    - fragment unique matched conservative
+    - fragment unique matched conservative coverage
+    - fragment unique matched lossy
+    - fragment unique matched lossy coverage
+    - fragment unique matched non lossy
+    - fragment unique matched non lossy coverage
+    - lossy fragment matches
+    - match score
+    - mgcAlpha
+    - mgcBeta
+    - mgcDelta
+    - mgcRank
+    - mgcScore
+    - mgxRank
+    - mgxScore
+    - peptide1 CCPepFragment
+    - peptide1 CCPepFragmentCount
+    - peptide1 CCPepFragmentIntensity
+    - peptide1 conservative coverage
+    - peptide1 coverage
+    - peptide1 lossy coverage
+    - peptide1 lossy fragment matches
+    - peptide1 lossy matched
+    - peptide1 matched
+    - peptide1 matched conservative
+    - peptide1 multimatched%
+    - peptide1 non lossy coverage
+    - peptide1 non lossy matched
+    - peptide1 sequencetag coverage%
+    - peptide1 total fragment matches
+    - peptide1 unique matched
+    - peptide1 unique matched conservative
+    - peptide1 unique matched conservative coverage
+    - peptide1 unique matched lossy
+    - peptide1 unique matched lossy coverage
+    - peptide1 unique matched non lossy
+    - peptide1 unique matched non lossy coverage
+    - peptide2 CCPepFragment
+    - peptide2 CCPepFragmentCount
+    - peptide2 CCPepFragmentIntensity
+    - peptide2 conservative coverage
+    - peptide2 coverage
+    - peptide2 lossy coverage
+    - peptide2 lossy fragment matches
+    - peptide2 lossy matched
+    - peptide2 matched
+    - peptide2 matched conservative
+    - peptide2 multimatched%
+    - peptide2 non lossy coverage
+    - peptide2 non lossy matched
+    - peptide2 sequencetag coverage%
+    - peptide2 total fragment matches
+    - peptide2 unique matched
+    - peptide2 unique matched conservative
+    - peptide2 unique matched conservative coverage
+    - peptide2 unique matched lossy
+    - peptide2 unique matched lossy coverage
+    - peptide2 unique matched non lossy
+    - peptide2 unique matched non lossy coverage
+    - spectra intensity nonlossy coverage
+    - spectra isotop%
+    - spectra matched isotop%
+    - spectra matched single%
+    - spectra top10 matched%
+    - spectra top100 matched%
+    - spectra top20 matched%
+    - spectra top40 matched%
+    - spectrum intensity coverage
+    - spectrum peaks coverage
+    - spectrum quality score
+    - total fragment matches
+    - prosit_CALCULATED_MASS_A
+    - prosit_CALCULATED_MASS_B
+    - prosit_CID
+    - prosit_COLLISION_ENERGY
+    - prosit_CROSSLINKER_POSITION_A
+    - prosit_CROSSLINKER_POSITION_B
+    - prosit_Charge1
+    - prosit_Charge2
+    - prosit_Charge3
+    - prosit_Charge4
+    - prosit_Charge5
+    - prosit_Charge6
+    - prosit_HCD
+    - prosit_KR_A
+    - prosit_KR_B
+    - prosit_UnknownFragmentationMethod
+    - prosit_collision_energy_aligned
+    - prosit_count_not_observed_and_not_predicted_a
+    - prosit_count_not_observed_and_not_predicted_b
+    - prosit_count_not_observed_and_not_predicted_b_a
+    - prosit_count_not_observed_and_not_predicted_b_b
+    - prosit_count_not_observed_and_not_predicted_y_a
+    - prosit_count_not_observed_and_not_predicted_y_b
+    - prosit_count_not_observed_but_predicted_a
+    - prosit_count_not_observed_but_predicted_b
+    - prosit_count_not_observed_but_predicted_b_a
+    - prosit_count_not_observed_but_predicted_b_b
+    - prosit_count_not_observed_but_predicted_y_a
+    - prosit_count_not_observed_but_predicted_y_b
+    - prosit_count_observed_a
+    - prosit_count_observed_and_predicted_a
+    - prosit_count_observed_and_predicted_b
+    - prosit_count_observed_and_predicted_b_a
+    - prosit_count_observed_and_predicted_b_b
+    - prosit_count_observed_and_predicted_y_a
+    - prosit_count_observed_and_predicted_y_b
+    - prosit_count_observed_b
+    - prosit_count_observed_b_a
+    - prosit_count_observed_b_b
+    - prosit_count_observed_but_not_predicted_a
+    - prosit_count_observed_but_not_predicted_b
+    - prosit_count_observed_but_not_predicted_b_a
+    - prosit_count_observed_but_not_predicted_b_b
+    - prosit_count_observed_but_not_predicted_y_a
+    - prosit_count_observed_but_not_predicted_y_b
+    - prosit_count_observed_y_a
+    - prosit_count_observed_y_b
+    - prosit_count_predicted_a
+    - prosit_count_predicted_b
+    - prosit_count_predicted_b_a
+    - prosit_count_predicted_b_b
+    - prosit_count_predicted_y_a
+    - prosit_count_predicted_y_b
+    - prosit_fraction_not_observed_and_not_predicted_a
+    - prosit_fraction_not_observed_and_not_predicted_b
+    - prosit_fraction_not_observed_and_not_predicted_b_a
+    - prosit_fraction_not_observed_and_not_predicted_b_b
+    - prosit_fraction_not_observed_and_not_predicted_b_vs_predicted_b_a
+    - prosit_fraction_not_observed_and_not_predicted_b_vs_predicted_b_b
+    - prosit_fraction_not_observed_and_not_predicted_vs_predicted_a
+    - prosit_fraction_not_observed_and_not_predicted_vs_predicted_b
+    - prosit_fraction_not_observed_and_not_predicted_y_a
+    - prosit_fraction_not_observed_and_not_predicted_y_b
+    - prosit_fraction_not_observed_and_not_predicted_y_vs_predicted_y_a
+    - prosit_fraction_not_observed_and_not_predicted_y_vs_predicted_y_b
+    - prosit_fraction_not_observed_but_predicted_a
+    - prosit_fraction_not_observed_but_predicted_b
+    - prosit_fraction_not_observed_but_predicted_b_a
+    - prosit_fraction_not_observed_but_predicted_b_b
+    - prosit_fraction_not_observed_but_predicted_y_a
+    - prosit_fraction_not_observed_but_predicted_y_b
+    - prosit_fraction_observed_a
+    - prosit_fraction_observed_and_predicted_a
+    - prosit_fraction_observed_and_predicted_b
+    - prosit_fraction_observed_and_predicted_b_a
+    - prosit_fraction_observed_and_predicted_b_b
+    - prosit_fraction_observed_and_predicted_b_vs_predicted_b_a
+    - prosit_fraction_observed_and_predicted_b_vs_predicted_b_b
+    - prosit_fraction_observed_and_predicted_vs_predicted_a
+    - prosit_fraction_observed_and_predicted_vs_predicted_b
+    - prosit_fraction_observed_and_predicted_y_a
+    - prosit_fraction_observed_and_predicted_y_b
+    - prosit_fraction_observed_and_predicted_y_vs_predicted_y_a
+    - prosit_fraction_observed_and_predicted_y_vs_predicted_y_b
+    - prosit_fraction_observed_b
+    - prosit_fraction_observed_b_a
+    - prosit_fraction_observed_b_b
+    - prosit_fraction_observed_but_not_predicted_a
+    - prosit_fraction_observed_but_not_predicted_b
+    - prosit_fraction_observed_but_not_predicted_b_a
+    - prosit_fraction_observed_but_not_predicted_b_b
+    - prosit_fraction_observed_but_not_predicted_b_vs_predicted_b_a
+    - prosit_fraction_observed_but_not_predicted_b_vs_predicted_b_b
+    - prosit_fraction_observed_but_not_predicted_vs_predicted_a
+    - prosit_fraction_observed_but_not_predicted_vs_predicted_b
+    - prosit_fraction_observed_but_not_predicted_y_a
+    - prosit_fraction_observed_but_not_predicted_y_b
+    - prosit_fraction_observed_but_not_predicted_y_vs_predicted_y_a
+    - prosit_fraction_observed_but_not_predicted_y_vs_predicted_y_b
+    - prosit_fraction_observed_y_a
+    - prosit_fraction_observed_y_b
+    - prosit_fraction_predicted_a
+    - prosit_fraction_predicted_b
+    - prosit_fraction_predicted_b_a
+    - prosit_fraction_predicted_b_b
+    - prosit_fraction_predicted_y_a
+    - prosit_fraction_predicted_y_b
+    - prosit_missedCleavages_A
+    - prosit_missedCleavages_B
+    - prosit_pearson_corr_a
+    - prosit_pearson_corr_b
+    - prosit_spectral_angle
+    - prosit_spectral_angle_a
+    - prosit_spectral_angle_b

@@ -16,6 +16,7 @@ def rescore(models,
             df,
             rescore_col,
             apply_logit=False,
+            apply_softplus=False,
             max_cpu=-1):
     if not isinstance(df, pl.DataFrame):
         df: pl.DataFrame = pl.DataFrame(df)
@@ -79,8 +80,15 @@ def rescore(models,
             for slice_i in range(n_dataslices)
         ]
 
-    # Apply logit
-    if apply_logit:
+    # Apply softplus(logit(p)) = -ln(1 - p) or raw logit
+    if apply_softplus:
+        for i, sr in enumerate(slice_results):
+            if any("Perceptron" in str(m) for m in models):
+                slice_results[i] = np.logaddexp(0.0, np.clip(sr, -50.0, 50.0))
+            else:
+                clipped_p = np.clip(sr, 1e-15, 1.0 - 1e-15)
+                slice_results[i] = np.logaddexp(0.0, scipy.special.logit(clipped_p))
+    elif apply_logit:
         for i, sr in enumerate(slice_results):
             slice_results[i] = scipy.special.logit(sr)
 

@@ -307,7 +307,10 @@ class XiRescore:
                 spectra_from=spectra_from,
                 spectra_to=spectra_to,
                 spectra_cols=cols_spectra,
-                sequence_p2_col=self._options['input']['columns']['base_sequence_p2'],
+                sequence_p2_col=[
+                    self._options['input']['columns']['base_sequence_p2'],
+                    self._options['input']['columns']['sequence_p2'],
+                ],
                 only_pairs=True,
                 schema_overrides=schema_overrides
             )
@@ -350,10 +353,18 @@ class XiRescore:
         col_top_ranking = self._options['input']['columns']['top_ranking']
         max_jobs = self._options['rescoring']['max_jobs']
         apply_logit = self._options['rescoring']['logit_result']
+        apply_softplus = self._options['rescoring'].get('softplus_result', False)
         if self._options['input']['columns']['csm_id'] is None:
             col_csm = list(self.train_df.columns)
         else:
             col_csm = self._options['input']['columns']['csm_id']
+
+        # Ensure base sequences or top_ranking are generated on the batch if missing
+        col_base_p1 = self._options['input']['columns']['base_sequence_p1']
+        col_base_p2 = self._options['input']['columns']['base_sequence_p2']
+        missing_base_seqs = (col_base_p1 not in df.columns) or (col_base_p2 not in df.columns)
+        if missing_base_seqs or (col_top_ranking and col_top_ranking not in df.columns):
+            df = generate_columns(df, options=self._options)
 
         # Impute missing feature values
         df_features = df[self.train_features]
@@ -378,6 +389,7 @@ class XiRescore:
             df=df_scaled_features,
             rescore_col=col_rescore,
             apply_logit=apply_logit,
+            apply_softplus=apply_softplus,
             max_cpu=max_jobs
         )
 
