@@ -13,11 +13,18 @@ def get_transformers(df: pl.DataFrame, ranges: dict[str, (float, float)], option
     filter_nan = options['rescoring']['imputer'] is None
     features = get_features(df, options, filter_nan)
     df_features = df.select(features)
-    ranges = [
-        ranges[f]
-        for f in features
-        if f in ranges.keys()
-    ]
+    resolved_ranges = []
+    for f in features:
+        if f in ranges:
+            resolved_ranges.append(ranges[f])
+        else:
+            vals = df[f].cast(pl.Float64).drop_nulls()
+            vals = vals.filter(vals.is_finite())
+            if len(vals) > 0:
+                resolved_ranges.append((float(vals.min()), float(vals.max())))
+            else:
+                resolved_ranges.append((0.0, 1.0))
+    ranges = resolved_ranges
 
     Scaler: ClassifierMixin.__class__ = getattr(preprocessing, options['rescoring']['scaler'])
     scaler_options = options['rescoring']['scaler_params']

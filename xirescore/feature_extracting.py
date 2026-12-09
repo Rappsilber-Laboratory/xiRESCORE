@@ -14,7 +14,13 @@ def get_features(df: pl.DataFrame, options: dict, filter_nan=True):
         features_prefixes = [
             c for c in df.columns if str(c).startswith(feat_prefix)
         ]
-    features = list(set(features_const + features_prefixes))
+    extra_generated = []
+    if options.get('rescoring', {}).get('generate_protein_highscore_features', False):
+        extra_generated.extend([
+            c for c in ('protein_highscore_p1', 'protein_highscore_p2')
+            if c in df.columns
+        ])
+    features = list(set(features_const + features_prefixes + extra_generated))
 
     absent_features = [
         f
