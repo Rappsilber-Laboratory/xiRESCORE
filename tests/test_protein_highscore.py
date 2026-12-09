@@ -125,9 +125,10 @@ def test_protein_highscore_symmetry_and_groups():
         },
         "rescoring": {
             "generate_protein_highscore_features": True,
+            "protein_highscores": hs,
         },
     }
-    out = generate_columns(df, options=opts, protein_highscores=hs)
+    out = generate_columns(df, options=opts)
     # P1 (target) and REV_P1 (decoy) must receive identical protein_highscore_p1
     p1_vals = out.filter(pl.col("protein_p1") == "P1")["protein_highscore_p1"].unique().to_list()
     rev_p1_vals = out.filter(pl.col("protein_p1") == "REV_P1")["protein_highscore_p1"].unique().to_list()

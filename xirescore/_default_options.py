@@ -174,6 +174,11 @@ default_options = {
         # Whether to generate protein_highscore_p1 and protein_highscore_p2
         # features (max native score per canonical decoy-stripped protein)
         'generate_protein_highscore_features': False,
+
+        # Optional precomputed {canonical_protein: max_native_score} mapping.
+        # Populated automatically during training when
+        # generate_protein_highscore_features is True.
+        'protein_highscores': None,
     },
     'output': {
         'columns': {

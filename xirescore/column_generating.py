@@ -27,7 +27,7 @@ def _add_protein_highscore(
     )
 
 
-def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=False, protein_highscores=None) -> pl.DataFrame:
+def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=False) -> pl.DataFrame:
     input_cols = options['input']['columns']
     consts = options['input']['constants']
     cols_spectra = input_cols['spectrum_id']
@@ -144,6 +144,7 @@ def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=Fals
             fdr_ser.alias(input_cols['fdr'])
         )
     # Generate symmetric target/decoy protein high-score features if enabled
+    protein_highscores = options.get('rescoring', {}).get('protein_highscores')
     if options.get('rescoring', {}).get('generate_protein_highscore_features', False) and protein_highscores is not None:
         decoy_adjunct = consts.get('decoy_adjunct', 'REV_')
         df = _add_protein_highscore(df, input_cols['protein_p1'], 'protein_highscore_p1', protein_highscores, decoy_adjunct)

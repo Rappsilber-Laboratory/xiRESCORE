@@ -11,7 +11,7 @@ from xirescore.feature_scaling import get_transformers
 
 logger = logging.getLogger(__name__)
 
-def select(input_data, options, protein_highscores=None):
+def select(input_data, options):
     """
     Select training data for Crosslink MS Machine Learning based on specified options.
 
@@ -96,8 +96,8 @@ def select(input_data, options, protein_highscores=None):
         df = df.sort(col_native_score, descending=True).unique(subset=unique_cols, keep='first')
 
     # Generate needed columns
-    if options['rescoring'].get('generate_protein_highscore_features', False) and protein_highscores is None:
-        protein_highscores = readers.read_protein_highscores(
+    if options['rescoring'].get('generate_protein_highscore_features', False) and options['rescoring'].get('protein_highscores') is None:
+        options['rescoring']['protein_highscores'] = readers.read_protein_highscores(
             input_data,
             protein_p1_col=options['input']['columns']['protein_p1'],
             protein_p2_col=options['input']['columns']['protein_p2'],
@@ -107,7 +107,7 @@ def select(input_data, options, protein_highscores=None):
             only_pairs=True,
             schema_overrides=schema_overrides,
         )
-    df = generate_columns(df, options=options, do_fdr=True, do_self_between=True, protein_highscores=protein_highscores)
+    df = generate_columns(df, options=options, do_fdr=True, do_self_between=True)
     ranges = readers.read_value_ranges(
         input_data,
         schema_overrides=schema_overrides
