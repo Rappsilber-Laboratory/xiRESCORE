@@ -138,6 +138,10 @@ class XiRescore:
         """
         Rational min/max values for infinite value imputation.
         """
+        self.protein_highscores: Union[dict[str, float], None] = None
+        """
+        Max native score per canonical (decoy-stripped) protein accession.
+        """
 
     def run(self) -> None:
         """
@@ -165,10 +169,26 @@ class XiRescore:
                 self._input,
                 schema_overrides=self._options['input']['schema_overrides']
             )
+        if self._options['rescoring'].get('generate_protein_highscore_features', False) and self.protein_highscores is None:
+            hs_source = self._input if train_df is None else train_df
+            self.protein_highscores = readers.read_protein_highscores(
+                hs_source,
+                protein_p1_col=self._options['input']['columns']['protein_p1'],
+                protein_p2_col=self._options['input']['columns']['protein_p2'],
+                score_col=self._options['input']['columns']['score'],
+                decoy_adjunct=self._options['input']['constants'].get('decoy_adjunct', 'REV_'),
+                sequence_p2_col=[
+                    self._options['input']['columns']['base_sequence_p2'],
+                    self._options['input']['columns']['sequence_p2'],
+                ],
+                only_pairs=True,
+                schema_overrides=self._options['input']['schema_overrides'],
+            )
         if train_df is None:
             self.train_df, self.imputer, self.scaler, self.train_features = train_data_selecting.select(
                 self._input,
                 self._options,
+                protein_highscores=self.protein_highscores,
             )
         else:
             self.train_df = train_df
@@ -176,7 +196,8 @@ class XiRescore:
                 self.train_df,
                 options=self._options,
                 do_fdr=True,
-                do_self_between=True
+                do_self_between=True,
+                protein_highscores=self.protein_highscores,
             )
             self.imputer, self.scaler, self.train_features = get_transformers(
                 train_df,
@@ -244,6 +265,7 @@ class XiRescore:
             'scaler': self.scaler,
             'training_data': self.train_df.select(train_cols),
             'train_features': self.train_features,
+            'protein_highscores': self.protein_highscores,
             'splits': self.splits,
             'models': self.models,
         }
@@ -359,12 +381,16 @@ class XiRescore:
         else:
             col_csm = self._options['input']['columns']['csm_id']
 
-        # Ensure base sequences or top_ranking are generated on the batch if missing
+        # Ensure base sequences, protein highscores, or top_ranking are generated on the batch if missing
         col_base_p1 = self._options['input']['columns']['base_sequence_p1']
         col_base_p2 = self._options['input']['columns']['base_sequence_p2']
         missing_base_seqs = (col_base_p1 not in df.columns) or (col_base_p2 not in df.columns)
-        if missing_base_seqs or (col_top_ranking and col_top_ranking not in df.columns):
-            df = generate_columns(df, options=self._options)
+        missing_prot_hs = (
+            self._options['rescoring'].get('generate_protein_highscore_features', False)
+            and (('protein_highscore_p1' not in df.columns) or ('protein_highscore_p2' not in df.columns))
+        )
+        if missing_base_seqs or missing_prot_hs or (col_top_ranking and col_top_ranking not in df.columns):
+            df = generate_columns(df, options=self._options, protein_highscores=self.protein_highscores)
 
         # Impute missing feature values
         df_features = df[self.train_features]

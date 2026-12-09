@@ -1,7 +1,33 @@
 import polars as pl
 from xifdr import fdr
 
-def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=False) -> pl.DataFrame:
+def _add_protein_highscore(
+    df: pl.DataFrame,
+    protein_col: str,
+    out_col: str,
+    protein_highscores: dict[str, float],
+    decoy_adjunct: str,
+) -> pl.DataFrame:
+    if out_col in df.columns:
+        return df
+    prot_expr = pl.col(protein_col)
+    if df[protein_col].dtype == pl.String:
+        prot_expr = prot_expr.str.split(';')
+    if decoy_adjunct:
+        prot_expr = prot_expr.list.eval(
+            pl.element().str.replace_all(decoy_adjunct, '').str.strip_chars()
+        )
+    return df.with_columns(
+        prot_expr.list.eval(
+            pl.element().replace_strict(protein_highscores, default=0.0, return_dtype=pl.Float64)
+        )
+        .list.max()
+        .fill_null(0.0)
+        .alias(out_col)
+    )
+
+
+def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=False, protein_highscores=None) -> pl.DataFrame:
     input_cols = options['input']['columns']
     consts = options['input']['constants']
     cols_spectra = input_cols['spectrum_id']
@@ -117,4 +143,9 @@ def generate(df: pl.DataFrame, options: dict, do_self_between=False, do_fdr=Fals
         df = df.with_columns(
             fdr_ser.alias(input_cols['fdr'])
         )
+    # Generate symmetric target/decoy protein high-score features if enabled
+    if options.get('rescoring', {}).get('generate_protein_highscore_features', False) and protein_highscores is not None:
+        decoy_adjunct = consts.get('decoy_adjunct', 'REV_')
+        df = _add_protein_highscore(df, input_cols['protein_p1'], 'protein_highscore_p1', protein_highscores, decoy_adjunct)
+        df = _add_protein_highscore(df, input_cols['protein_p2'], 'protein_highscore_p2', protein_highscores, decoy_adjunct)
     return df

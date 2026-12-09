@@ -169,7 +169,11 @@ default_options = {
         'scaler': 'StandardScaler',
 
         # Scaler's keyword arguments
-        'scaler_params': {}
+        'scaler_params': {},
+
+        # Whether to generate protein_highscore_p1 and protein_highscore_p2
+        # features (max native score per canonical decoy-stripped protein)
+        'generate_protein_highscore_features': False,
     },
     'output': {
         'columns': {

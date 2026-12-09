@@ -307,33 +307,80 @@ def read_sample_csv(path,
 
     return df_scan.gather_every(every_nth).collect()
 
+def _scan_lazy(path, schema_overrides={}) -> pl.LazyFrame:
+    if not isinstance(path, str):
+        return pl.LazyFrame(path)
+    file_type = get_source_type(path)
+    if file_type == 'csv':
+        return pl.scan_csv(
+            path,
+            separator=',',
+            ignore_errors=True,
+            null_values=['∞', '-∞'],
+            schema_overrides=schema_overrides
+        )
+    if file_type == 'tsv':
+        return pl.scan_csv(
+            path,
+            separator='\t',
+            ignore_errors=True,
+            null_values=['∞', '-∞'],
+            schema_overrides=schema_overrides
+        )
+    if file_type == 'parquet':
+        return pl.scan_parquet(path)
+    raise ValueError(f"Unkown file type: {file_type}")
+
+
+def read_protein_highscores(path,
+                            protein_p1_col: str,
+                            protein_p2_col: str,
+                            score_col: str,
+                            decoy_adjunct: str = 'REV_',
+                            sequence_p2_col=None,
+                            only_pairs: bool = True,
+                            schema_overrides={}) -> dict[str, float]:
+    """Compute max native score per canonical (decoy-stripped) protein accession."""
+    df_scan = _scan_lazy(path, schema_overrides=schema_overrides)
+    schema = df_scan.collect_schema()
+    if only_pairs and sequence_p2_col is not None:
+        seq2 = _resolve_col_name(sequence_p2_col, schema.names())
+        if seq2 in schema:
+            df_scan = df_scan.filter(
+                pl.col(seq2).is_not_null() & (pl.col(seq2) != '')
+            )
+
+    def _per_col(col_name: str) -> pl.LazyFrame:
+        expr = pl.col(col_name)
+        if schema[col_name] == pl.String:
+            expr = expr.str.split(';')
+        if decoy_adjunct:
+            expr = expr.list.eval(
+                pl.element().str.replace_all(decoy_adjunct, '').str.strip_chars()
+            )
+        return (
+            df_scan
+            .select(
+                expr.alias('protein'),
+                pl.col(score_col).cast(pl.Float64).alias('_score'),
+            )
+            .explode('protein', empty_as_null=True)
+            .filter(pl.col('protein').is_not_null() & (pl.col('protein') != ''))
+        )
+
+    res = (
+        pl.concat([_per_col(protein_p1_col), _per_col(protein_p2_col)])
+        .group_by('protein')
+        .agg(pl.col('_score').max().alias('highscore'))
+        .collect()
+    )
+    return dict(zip(res['protein'].to_list(), res['highscore'].to_list()))
+
+
 def read_value_ranges(path,
                       columns=[],
                       schema_overrides={}) -> dict[str, tuple[float, float]]:
-    if not isinstance(path, str):
-        df_scan = pl.LazyFrame(path)
-    else:
-        file_type = get_source_type(path)
-        if file_type == 'csv':
-            df_scan = pl.scan_csv(
-                path,
-                separator=',',
-                ignore_errors=True,
-                null_values=['∞', '-∞'],
-                schema_overrides=schema_overrides
-            )
-        elif file_type == 'tsv':
-            df_scan = pl.scan_csv(
-                path,
-                separator='\t',
-                ignore_errors=True,
-                null_values=['∞', '-∞'],
-                schema_overrides=schema_overrides
-            )
-        elif file_type == 'parquet':
-            df_scan = pl.scan_parquet(path)
-        else:
-            raise ValueError(f"Unkown file type: {file_type}")
+    df_scan = _scan_lazy(path, schema_overrides=schema_overrides)
 
     if len(columns) > 0:
         existing_cols = [c for c in df_scan.collect_schema().names() if c in columns]
